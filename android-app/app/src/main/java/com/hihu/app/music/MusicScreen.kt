@@ -71,8 +71,14 @@ fun MusicScreen(vm: MusicViewModel = viewModel()) {
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { vm.search() })
                 )
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { vm.search() }, enabled = !state.loading) { Text("Cari") }
+                    OutlinedButton(onClick = { vm.loadPlaylist(state.query) }, enabled = !state.loading) { Text("Muat Playlist URL/ID") }
+                }
                 Spacer(Modifier.height(6.dp))
                 Text(state.status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Tips: paste link playlist YouTube/YouTube Music (ada list=...) lalu tekan Muat Playlist.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (state.error != null) {
                     Text(state.error!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 }

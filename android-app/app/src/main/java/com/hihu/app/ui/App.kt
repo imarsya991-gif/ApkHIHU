@@ -136,7 +136,36 @@ fun HihuRoot() {
 @Composable
 private fun KeepAliveScreen(visible: Boolean, content: @Composable () -> Unit) {
     // Keep composed to preserve state; when hidden shrink to 0 so it doesn't block touches.
-    Box(modifier = if (visible) Modifier.fillMaxSize() else Modifier.size(0.dp).graphicsLayer { alpha = 0f }) {
-        content()
+    val alpha by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (visible) 1f else 0f,
+        animationSpec = androidx.compose.animation.core.tween(durationMillis = 220),
+        label = "screenAlpha"
+    )
+    val scale by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (visible) 1f else 0.96f,
+        animationSpec = spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessLow),
+        label = "screenScale"
+    )
+    val slide by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (visible) 0f else 40f,
+        animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessLow),
+        label = "screenSlide"
+    )
+    if (!visible) {
+        // hidden: take no space / no touch (keeps state composed)
+        Box(modifier = Modifier.size(0.dp).graphicsLayer { this.alpha = 0f }) { content() }
+    } else {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    this.alpha = alpha
+                    scaleX = scale
+                    scaleY = scale
+                    translationY = slide
+                }
+        ) {
+            content()
+        }
     }
 }

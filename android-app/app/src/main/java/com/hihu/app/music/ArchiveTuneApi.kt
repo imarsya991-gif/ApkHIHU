@@ -147,6 +147,12 @@ private class OkHttpDownloader(private val client: OkHttpClient) : Downloader() 
             }
         }
 
+        // Attach WebView cookies (helps for user-specific playlist pages when logged in)
+        try {
+            val cookie = android.webkit.CookieManager.getInstance().getCookie(url)
+            if (!cookie.isNullOrBlank()) reqBuilder.addHeader("Cookie", cookie)
+        } catch (_: Exception) {}
+
         val body = if (dataToSend != null) {
             val mediaType = "application/octet-stream".toMediaType()
             dataToSend.toRequestBody(mediaType)
